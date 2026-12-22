@@ -5,7 +5,11 @@
     <img src="assets/banner-dark.svg" width="960" alt="Darlene Escobar | dev_pri4 | Computer Science, AI, Backend and Cloud">
   </picture>
 
-  <a href="https://www.linkedin.com/in/darlene-escobar-hinojosa/">LinkedIn</a> · <a href="https://github.com/darlenepriyankaescobarhinojosa-rgb?tab=repositories">Repositories</a>
+  <a href="https://www.linkedin.com/in/darlene-escobar-hinojosa/"><img src="assets/button-linkedin.svg" alt="LinkedIn"></a>
+  <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=darlenepriyankaescobarhinojosa%40gmail.com"><img src="assets/button-gmail.svg" alt="Gmail"></a>
+  <a href="https://github.com/darlenepriyankaescobarhinojosa-rgb?tab=repositories"><img src="assets/button-repositories.svg" alt="Repositories"></a>
+  <a href="https://github.com/darlenepriyankaescobarhinojosa-rgb/darlenepriyankaescobarhinojosa-rgb/blob/main/README.es.md"><img src="assets/button-spanish.svg" alt="Leer en español"></a>
+  <a href="https://github.com/darlenepriyankaescobarhinojosa-rgb"><img src="assets/button-english-selected.svg" alt="Read in English"></a>
 </div>
 
 <div align="center">
@@ -58,7 +62,10 @@
   </picture>
 </div>
 
-[Explore all public repositories](https://github.com/darlenepriyankaescobarhinojosa-rgb?tab=repositories) · [View my contribution history](https://github.com/darlenepriyankaescobarhinojosa-rgb#js-contribution-activity)
+<div align="center">
+  <a href="https://github.com/darlenepriyankaescobarhinojosa-rgb?tab=repositories"><img src="assets/button-repositories.svg" alt="Explore public repositories"></a>
+  <a href="https://github.com/darlenepriyankaescobarhinojosa-rgb#js-contribution-activity"><img src="assets/button-activity.svg" alt="View contribution history"></a>
+</div>
 
 <div align="center">
   <picture>
@@ -67,5 +74,6 @@
     <img src="assets/footer-dark.svg" width="960" alt="Code with purpose. Create with curiosity. | dev_pri4">
   </picture>
 
-  <a href="https://www.linkedin.com/in/darlene-escobar-hinojosa/">Let's connect on LinkedIn</a>
+  <a href="https://www.linkedin.com/in/darlene-escobar-hinojosa/"><img src="assets/button-linkedin.svg" alt="LinkedIn"></a>
+  <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=darlenepriyankaescobarhinojosa%40gmail.com"><img src="assets/button-gmail.svg" alt="Gmail"></a>
 </div>
