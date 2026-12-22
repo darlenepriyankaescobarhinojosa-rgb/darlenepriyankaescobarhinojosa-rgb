@@ -1,0 +1,96 @@
+name: Update Pri Universe activity
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 13 * * *'
+  push:
+    paths:
+      - '.github/workflows/profile-activity.yml'
+      - 'scripts/generate_stats.py'
+      - 'scripts/render_panels.py'
+      - 'scripts/render_localized.py'
+
+concurrency:
+  group: pri-profile-activity
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read profile source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Generate statistics from public GitHub data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROFILE_OWNER: ${{ github.repository_owner }}
+        run: python3 scripts/generate_stats.py --user "$PROFILE_OWNER" --output generated
+
+      - name: Generate contribution snake
+        continue-on-error: true
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          github_token: ${{ github.token }}
+          outputs: |
+            generated/github-snake-dark.svg?palette=github-dark&color_snake=#e6a7c3&color_dots=#27202c,#57364d,#914e72,#c080a1,#ecc2d5
+            generated/github-snake-light.svg?palette=github-light&color_snake=#8b3e63&color_dots=#eee3e7,#d6adc3,#b27697,#8b426b,#632e50
+
+      - name: Save generated SVG images
+        uses: actions/upload-artifact@v4
+        with:
+          name: pri-profile-images
+          path: generated/*.svg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: generate
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Download generated SVG images
+        uses: actions/download-artifact@v4
+        with:
+          name: pri-profile-images
+          path: generated
+
+      - name: Commit updated images
+        run: |
+          set -euo pipefail
+          for file in github-stats-dark.svg github-stats-light.svg github-calendar-dark.svg github-calendar-light.svg github-stats-es-dark.svg github-stats-es-light.svg github-calendar-es-dark.svg github-calendar-es-light.svg; do
+            test -s "generated/$file"
+            cp "generated/$file" "assets/$file"
+          done
+          for theme in dark light; do
+            file="github-snake-$theme.svg"
+            if test -s "generated/$file"; then
+              cp "generated/$file" "assets/$file"
+              cp "generated/$file" "assets/github-snake-es-$theme.svg"
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/github-stats-*.svg assets/github-calendar-*.svg assets/github-snake-*.svg
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "chore: update public GitHub activity"
+            git push
+          fi
