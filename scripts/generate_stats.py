@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 import json
 import os
 from render_panels import THEMES, opening, panel, header, T
+from render_localized import localize_svg
 
 API="https://api.github.com"
 
@@ -198,7 +199,9 @@ def main():
     if args.pending:
         for theme,t in THEMES.items():
             for name,title in [("stats","$ git stats --public"),("calendar","$ git activity --streak"),("snake","$ run contribution-snake")]:
-                (args.output/f"github-{name}-{theme}.svg").write_text(pending(t,title),encoding="utf-8")
+                svg=pending(t,title)
+                (args.output/f"github-{name}-{theme}.svg").write_text(svg,encoding="utf-8")
+                (args.output/f"github-{name}-es-{theme}.svg").write_text(localize_svg(svg),encoding="utf-8")
     else:
         data=collect(args.user)
         try: calendar=fetch_calendar(args.user)
@@ -207,7 +210,8 @@ def main():
             calendar=None
         updated=datetime.now(timezone.utc).strftime("UPDATED %Y-%m-%d UTC")
         for theme,t in THEMES.items():
-            (args.output/f"github-stats-{theme}.svg").write_text(render(data,t,updated),encoding="utf-8")
-            (args.output/f"github-calendar-{theme}.svg").write_text(render_calendar(calendar,t,updated),encoding="utf-8")
+            for name,svg in [("stats",render(data,t,updated)),("calendar",render_calendar(calendar,t,updated))]:
+                (args.output/f"github-{name}-{theme}.svg").write_text(svg,encoding="utf-8")
+                (args.output/f"github-{name}-es-{theme}.svg").write_text(localize_svg(svg),encoding="utf-8")
 if __name__=="__main__":
     main()
