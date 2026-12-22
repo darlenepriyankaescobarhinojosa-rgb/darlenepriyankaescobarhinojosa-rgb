@@ -4,76 +4,43 @@
     <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
     <img src="assets/banner-dark.svg" width="960" alt="Darlene Escobar | dev_pri4 | Computer Science, AI, Backend and Cloud">
   </picture>
-  <br>
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&amp;size=18&amp;duration=2800&amp;pause=1100&amp;color=D69AB6&amp;center=true&amp;vCenter=true&amp;width=740&amp;lines=From+ideas+to+impact.;Building+intelligent+software.;Always+learning%2C+always+creating." alt="From ideas to impact. Building intelligent software. Always learning, always creating.">
-  <br>
-  <a href="https://www.linkedin.com/in/darlene-escobar-hinojosa/"><img src="https://img.shields.io/badge/LinkedIn-Darlene%20Escobar-803B5E?style=flat-square&amp;logo=linkedin&amp;logoColor=white" alt="LinkedIn"></a>
-  <a href="https://github.com/darlenepriyankaescobarhinojosa-rgb?tab=repositories"><img src="https://img.shields.io/badge/GitHub-Repositories-554451?style=flat-square&amp;logo=github&amp;logoColor=white" alt="GitHub repositories"></a>
+
+  <a href="https://www.linkedin.com/in/darlene-escobar-hinojosa/">LinkedIn</a> · <a href="https://github.com/darlenepriyankaescobarhinojosa-rgb?tab=repositories">Repositories</a>
 </div>
 
-## $ whoami
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg">
+    <img src="assets/about-dark.svg" width="960" alt="About Darlene Escobar Hinojosa, Computer Science student at UTEC, Peru. Interested in AI, backend engineering, cloud, teamwork and entrepreneurship.">
+  </picture>
+</div>
 
-I’m **Darlene Escobar**, a Computer Science student at **UTEC, Peru**, focused on backend development and artificial intelligence. I enjoy turning ideas into practical software, collaborating on hackathons and exploring cloud technologies.
-
-```yaml
-alias: dev_pri4
-education: Computer Science | UTEC
-interests: [AI, Backend Engineering, Cloud Computing]
-mission: Build meaningful technology for real-world problems.
-```
-
-## $ cat engineering-stack.yaml
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Programming</strong><br><br>
-      <img src="https://skillicons.dev/icons?i=python,cpp,java,js,ts" alt="Python, C++, Java, JavaScript, TypeScript"><br>
-      <sub>Python · C++ · Java · JavaScript · TypeScript</sub>
-    </td>
-    <td width="50%" valign="top">
-      <strong>Backend &amp; data</strong><br><br>
-      <img src="https://skillicons.dev/icons?i=fastapi,postgres,sqlite,firebase" alt="FastAPI, PostgreSQL, SQLite, Firebase"><br>
-      <sub>FastAPI · SQLAlchemy · PostgreSQL · SQLite · Firebase</sub>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <strong>Frontend</strong><br><br>
-      <img src="https://skillicons.dev/icons?i=react,nextjs,vite,tailwind" alt="React, Next.js, Vite, Tailwind CSS"><br>
-      <sub>React · Next.js · Vite · Tailwind CSS · Expo</sub>
-    </td>
-    <td valign="top">
-      <strong>Development tools</strong><br><br>
-      <img src="https://skillicons.dev/icons?i=docker,git,github" alt="Docker, Git, GitHub"><br>
-      <sub>Docker · Git · GitHub</sub>
-    </td>
-  </tr>
-</table>
-
-## $ ls ./selected-projects
-
-| Project | What it explores | Technologies / focus |
-| :--- | :--- | :--- |
-| **GlucAI** | Artificial intelligence project | AI |
-| **RIKUY** | Dengue detection and alerts | FastAPI · Firebase · image analysis |
-| **HABITA AI** | Housing-risk guidance for families | Geospatial data · AI |
-| **INKA NIKKEI** | Restaurant management software | SQLite · testing · backup/restore |
-| **MIKU51** | Restaurant inventory and sales platform | React · Vite |
-| **SmartConta** | Financial management dashboard | FastAPI · SQLAlchemy · PostgreSQL |
-| **DoppelMind** | Hackathon software project | FastAPI · Next.js |
-
-[Explore my public repositories](https://github.com/darlenepriyankaescobarhinojosa-rgb?tab=repositories)
-
-## $ git log --activity
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg">
+    <img src="assets/stack-dark.svg" width="960" alt="Technology stack: Python, C++, Java, JavaScript, TypeScript, FastAPI, SQLAlchemy, PostgreSQL, SQLite, Firebase, React, Next.js, Vite, Tailwind CSS, Expo, Docker, Git and GitHub.">
+  </picture>
+</div>
 
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/github-stats-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/github-stats-light.svg">
-    <img src="assets/github-stats-dark.svg" width="960" alt="Public repository count, stars received, followers and language composition">
+    <img src="assets/github-stats-dark.svg" width="960" alt="GitHub public repositories, stars received, followers and animated programming language composition">
   </picture>
-  <br>
+</div>
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/github-calendar-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/github-calendar-light.svg">
+    <img src="assets/github-calendar-dark.svg" width="960" alt="Visible contribution calendar and streak statistics">
+  </picture>
+</div>
+
+<div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/github-snake-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/github-snake-light.svg">
@@ -81,11 +48,17 @@ mission: Build meaningful technology for real-world problems.
   </picture>
 </div>
 
-<sub>Public statistics and the contribution snake update daily through GitHub Actions. Language shares reflect code bytes, not proficiency levels.</sub>
+<sub>GitHub Actions updates activity daily. Language shares are based on code bytes in personal public non-fork repositories, excluding this profile; they are not proficiency scores. The calendar reflects contributions visible through GitHub's API.</sub>
 
-[View my GitHub contribution history](https://github.com/darlenepriyankaescobarhinojosa-rgb#js-contribution-activity).
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/projects-light.svg">
+    <img src="assets/projects-dark.svg" width="960" alt="Selected projects: GluKai, RIKUY, HABITA AI, INKA NIKKEI, SmartConta, and DoppelMind.">
+  </picture>
+</div>
 
----
+[Explore all public repositories](https://github.com/darlenepriyankaescobarhinojosa-rgb?tab=repositories) · [View my contribution history](https://github.com/darlenepriyankaescobarhinojosa-rgb#js-contribution-activity)
 
 <div align="center">
   <picture>
@@ -93,4 +66,6 @@ mission: Build meaningful technology for real-world problems.
     <source media="(prefers-color-scheme: light)" srcset="assets/footer-light.svg">
     <img src="assets/footer-dark.svg" width="960" alt="Code with purpose. Create with curiosity. | dev_pri4">
   </picture>
+
+  <a href="https://www.linkedin.com/in/darlene-escobar-hinojosa/">Let's connect on LinkedIn</a>
 </div>

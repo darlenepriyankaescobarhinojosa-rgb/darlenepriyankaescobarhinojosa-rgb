@@ -7,24 +7,19 @@ stars include all public repositories owned by the user.
 """
 from argparse import ArgumentParser
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date, timedelta
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 import json
 import os
+from render_panels import THEMES, opening, panel, header, T
 
-THEMES = {
-    "dark": dict(bg="#141017", panel="#201722", line="#473645", ink="#fff1e8",
-                 muted="#c9b9c6", accent="#e6a7c3", colors=("#e6a7c3","#b985ae","#c2b4d1","#9d6488","#f0c8c1","#82788d")),
-    "light": dict(bg="#f8f0ed", panel="#f0e3e4", line="#cbb0bb", ink="#301e2a",
-                  muted="#65475a", accent="#8b3e63", colors=("#8b3e63","#a8739b","#82658c","#aa567b","#b77c79","#897d99")),
-}
 API="https://api.github.com"
 
 def api(path):
-    headers = {"Accept":"application/vnd.github+json","User-Agent":"PriUniverseProfile/4"}
+    headers = {"Accept":"application/vnd.github+json","User-Agent":"PriUniverseProfile/5"}
     if token := os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {token}"
     with urlopen(Request(API + path, headers=headers),timeout=30) as response:
@@ -54,56 +49,143 @@ def collect(user, fetch=api):
     return {"repos":len(repos),"stars":sum(r["stargazers_count"] for r in repos),
             "followers":account["followers"],"languages":dict(languages)}
 
-def xml_start(t,height,title):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{height}" viewBox="0 0 960 {height}" role="img" aria-label="{escape(title,quote=True)}"><rect x="1" y="1" width="958" height="{height-2}" rx="12" fill="{t["bg"]}" stroke="{t["line"]}"/>'
-
-def text(x,y,value,t,*,size=18,weight="normal",color=None,anchor="start",mono=False):
-    family="monospace" if mono else "sans-serif"
-    return f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" fill="{color or t["ink"]}">{escape(str(value))}</text>'
-
 def top_languages(languages,limit=5):
-    ordered=sorted(languages.items(), key=lambda x:(-x[1], x[0]))
+    ordered=sorted(languages.items(),key=lambda x:(-x[1],x[0]))
     head=ordered[:limit]
-    rest=sum(b for _,b in ordered[limit:])
-    if rest: head.append(("Other languages",rest))
+    if rest:=sum(b for _,b in ordered[limit:]): head.append(("Other languages",rest))
     return head
 
+def allocate_cells(ranked):
+    # Largest-remainder rounding: exactly 100 cells without invented shares.
+    total=sum(v for _,v in ranked)
+    if not total: return []
+    counts=[100*v//total for _,v in ranked]
+    remainder_order=sorted(range(len(ranked)),key=lambda i:(-(100*ranked[i][1]%total),i))
+    for i in remainder_order[:100-sum(counts)]: counts[i]+=1
+    return counts
+
+def animate_dot(delay,duration=7.0):
+    start=min(.75,delay)
+    end=min(.83,start+.065)
+    return f'<animate attributeName="opacity" values="0;0;1;1;1" keyTimes="0;{start:.3f};{end:.3f};.93;1" dur="{duration:g}s" repeatCount="indefinite"/>'
+
 def render(data,t,updated):
-    all_langs=data["languages"]
-    ranked=top_languages(all_langs)
-    total=sum(all_langs.values())
-    chart_height=max(105,len(ranked)*35+24)
-    height=224+chart_height
-    parts=[xml_start(t,height,"Public GitHub statistics")]
-    parts += [text(27,37,"GITHUB / PUBLIC ACTIVITY",t,size=13,mono=True,color=t["accent"],weight="bold"),
-              text(933,37,f"Updated {updated} UTC",t,size=11,mono=True,anchor="end",color=t["muted"])]
-    for x,label,key in [(26,"Public repositories","repos"),(330,"Stars received","stars"),(634,"Followers","followers")]:
-        parts.append(f'<rect x="{x}" y="53" width="300" height="94" rx="8" fill="{t["panel"]}" stroke="{t["line"]}"/>')
-        parts += [text(x+16,79,label,t,size=15,color=t["muted"]),text(x+16,125,f'{data[key]:,}',t,size=40,weight="bold",color=t["accent"])]
-    parts += [text(27,179,"Language composition",t,size=22,weight="bold"),
-              text(27,200,"Share of code bytes · public non-fork repositories, excluding this profile",t,size=13,color=t["muted"])]
+    ranked=top_languages(data["languages"])
+    total=sum(data["languages"].values())
+    a=opening(t,406,"Public GitHub statistics and language composition")
+    a+=header(t,"$ git stats --public",updated)
+    for idx,(label,key) in enumerate([("Public repositories","repos"),("Stars received","stars"),("Followers","followers")]):
+        x=27+idx*303
+        a+=panel(t,x,63,294,91)
+        a+=T(x+15,88,label,t,14,t["muted"],mono=True)
+        a+=T(x+15,135,f'{data[key]:,}',t,44,t["accent"],"bold")
+    a+=T(27,183,"LANGUAGE COMPOSITION",t,16,t["accent"],"bold",True)
+    a+=T(27,204,"1 square ≈ 1% of code bytes in qualifying public repositories.",t,14,t["muted"])
     if not total:
-        parts.append(text(27,245,"No language data in qualifying public repositories yet.",t,size=17,color=t["muted"]))
+        a+=panel(t,27,222,906,153)+T(45,264,"No public language data available yet.",t,20,t["muted"])
     else:
-        for i,(lang,amount) in enumerate(ranked):
-            y=232+i*35
-            pct=amount/total*100
-            # Keep tiny percentages visible without inventing a minimum bar length.
-            fill=t["colors"][i % len(t["colors"])]
-            label=lang if len(lang)<32 else lang[:29]+"..."
-            parts += [text(27,y+6,label,t,size=16),
-                      f'<rect x="282" y="{y-9}" width="544" height="16" rx="4" fill="{t["panel"]}"/>',
-                      f'<rect x="282" y="{y-9}" width="{544*amount/total:.2f}" height="16" rx="4" fill="{fill}"/>',
-                      text(930,y+6,("<0.1%" if 0<pct<.1 else f"{pct:.1f}%"),t,size=14,mono=True,anchor="end",color=t["muted"])]
-    parts.append("</svg>")
-    return "".join(parts)
+        counts=allocate_cells(ranked)
+        assignment=[idx for idx,count in enumerate(counts) for _ in range(count)]
+        a+=panel(t,27,220,502,155)+panel(t,541,220,392,155)
+        for n,idx in enumerate(assignment):
+            x=39+(n%20)*24
+            y=233+(n//20)*26
+            a+=f'<rect x="{x}" y="{y}" width="20" height="20" rx="2" fill="{t["low"]}"/>'
+            a+=f'<rect x="{x}" y="{y}" width="20" height="20" rx="2" fill="{t["colors"][idx]}">{animate_dot(.015+n*.007)}</rect>'
+        for i,(label,amount) in enumerate(ranked):
+            y=240+i*24
+            percent=amount/total*100
+            label=label if len(label)<=25 else label[:22]+"..."
+            a+=f'<rect x="555" y="{y-11}" width="12" height="12" rx="2" fill="{t["colors"][i]}"/>'
+            a+=T(578,y,label,t,15,t["ink"],mono=True)
+            a+=T(918,y,("<0.1%" if 0<percent<.1 else f"{percent:.1f}%"),t,15,t["accent"],mono=True,anchor="end")
+    a+=T(27,393,"Public non-fork repositories · profile repo excluded · not a proficiency score",t,11,t["muted"],mono=True)
+    return a+"</svg>"
+
+CALENDAR_QUERY="""query PriCalendar($login:String!) {
+  user(login:$login) {
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date weekday contributionCount contributionLevel } }
+      }
+    }
+  }
+}"""
+
+def fetch_calendar(user):
+    token=os.environ.get("GITHUB_TOKEN")
+    if not token: raise RuntimeError("GitHub token is required for GraphQL")
+    body=json.dumps({"query":CALENDAR_QUERY,"variables":{"login":user}}).encode()
+    req=Request(API+"/graphql",data=body,headers={"Authorization":f"Bearer {token}","Content-Type":"application/json","User-Agent":"PriUniverseProfile/5"})
+    with urlopen(req,timeout=30) as result: payload=json.load(result)
+    if payload.get("errors"): raise RuntimeError("GitHub GraphQL returned an error")
+    return payload["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+
+LEVELS={"NONE":0,"FIRST_QUARTILE":1,"SECOND_QUARTILE":2,"THIRD_QUARTILE":3,"FOURTH_QUARTILE":4}
+def streaks(calendar,as_of=None):
+    today=as_of or datetime.now(timezone.utc).date()
+    counts={date.fromisoformat(d["date"]):d["contributionCount"] for w in calendar["weeks"] for d in w["contributionDays"] if date.fromisoformat(d["date"])<=today}
+    longest=run=0
+    prev=None
+    for day,count in sorted(counts.items()):
+        if count>0:
+            run=(run+1) if prev is not None and day-prev==timedelta(days=1) else 1
+            longest=max(run,longest)
+        else: run=0
+        prev=day
+    current=0
+    day=today if counts.get(today,0)>0 else today-timedelta(days=1)
+    while counts.get(day,0)>0:
+        current+=1
+        day-=timedelta(days=1)
+    return current,longest
+
+def render_calendar(calendar,t,updated,as_of=None):
+    a=opening(t,286,"GitHub contribution calendar")
+    a+=header(t,"$ git activity --streak",updated)
+    if calendar is None:
+        a+=panel(t,27,65,906,185)+T(45,115,"Contribution calendar not available yet.",t,20,t["accent"],"bold")
+        a+=T(45,145,"Connect or rerun GitHub Actions to retrieve visible contribution counts.",t,16,t["muted"])
+        return a+"</svg>"
+    weeks=calendar["weeks"][-54:]
+    current,longest=streaks(calendar,as_of)
+    palette=[t["low"],t["colors"][3],t["colors"][1],t["colors"][0],t["colors"][2]]
+    if t["bg"]=="#141017": palette=["#29212c","#58374f","#965c7f","#ca8ea9","#f0bfd3"]
+    else: palette=["#eadce1","#d8b0c4","#b7809d","#955173","#742f57"]
+    a+=panel(t,27,63,686,191)
+    a+=T(40,85,"VISIBLE CONTRIBUTIONS · LAST 12 MONTHS",t,12,t["accent"],"bold",True)
+    last_month=None; label_x=-100
+    for col,week in enumerate(weeks):
+        for d in week["contributionDays"]:
+            day=date.fromisoformat(d["date"])
+            if day.month!=last_month and day.day<=7 and 47+col*12.2-label_x>=38:
+                label_x=47+col*12.2
+                a+=T(label_x,104,day.strftime("%b"),t,10,t["muted"],mono=True)
+                last_month=day.month
+            row=d["weekday"]
+            if not 0<=row<=6: continue
+            x=42+col*12.2; y=111+row*17
+            level=LEVELS.get(d["contributionLevel"])
+            if level is None: level=0 if not d["contributionCount"] else 1
+            a+=f'<rect x="{x:.1f}" y="{y:.1f}" width="10.5" height="14" rx="1.5" fill="{palette[0]}"/>'
+            if level:
+                a+=f'<rect x="{x:.1f}" y="{y:.1f}" width="10.5" height="14" rx="1.5" fill="{palette[level]}"><title>{day.isoformat()}: {d["contributionCount"]} contributions</title>{animate_dot(.015+col*.013)}</rect>'
+    a+=T(41,243,"Less",t,11,t["muted"],mono=True)+T(149,243,"More",t,11,t["muted"],mono=True)
+    for i,color in enumerate(palette): a+=f'<rect x="{77+i*14}" y="231" width="11" height="11" rx="2" fill="{color}"/>'
+    a+=panel(t,727,63,206,191)
+    for i,(label,num) in enumerate([("Contributions",calendar["totalContributions"]),("Current streak",f"{current} day" if current==1 else f"{current} days"),("Longest streak",f"{longest} day" if longest==1 else f"{longest} days")]):
+        y=85+i*58
+        a+=T(742,y,label,t,12,t["muted"],mono=True)
+        a+=T(742,y+27,num,t,25,t["accent"],"bold")
+    a+=T(27,274,"Streaks are calculated within the visible calendar (UTC).",t,11,t["muted"],mono=True)
+    return a+"</svg>"
 
 def pending(t,kind):
-    p=[xml_start(t,116,"Awaiting first GitHub Actions run")]
-    p += [text(26,40,kind,t,size=22,weight="bold",color=t["accent"]),
-          text(26,70,"Waiting for the first GitHub Actions run.",t,size=18),
-          text(26,93,"Real data will appear here after the workflow completes.",t,size=14,color=t["muted"])]
-    return "".join(p)+"</svg>"
+    a=opening(t,120,kind)+header(t,kind,"FIRST RUN")
+    a+=T(27,82,"Waiting for the first GitHub Actions run.",t,19,t["accent"],"bold")
+    a+=T(27,104,"Real data appears here once the workflow completes.",t,14,t["muted"])
+    return a+"</svg>"
 
 def main():
     p=ArgumentParser(description=__doc__)
@@ -111,17 +193,21 @@ def main():
     p.add_argument("--output",type=Path,default=Path("assets"))
     p.add_argument("--pending",action="store_true")
     args=p.parse_args()
-    if not args.pending and not args.user:
-        p.error("--user is required unless --pending is used")
+    if not args.pending and not args.user: p.error("--user is required unless --pending is used")
     args.output.mkdir(parents=True,exist_ok=True)
     if args.pending:
         for theme,t in THEMES.items():
-            (args.output/f"github-stats-{theme}.svg").write_text(pending(t,"Public GitHub statistics"),encoding="utf-8")
-            (args.output/f"github-snake-{theme}.svg").write_text(pending(t,"Contribution snake"),encoding="utf-8")
+            for name,title in [("stats","$ git stats --public"),("calendar","$ git activity --streak"),("snake","$ run contribution-snake")]:
+                (args.output/f"github-{name}-{theme}.svg").write_text(pending(t,title),encoding="utf-8")
     else:
         data=collect(args.user)
-        updated=datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        try: calendar=fetch_calendar(args.user)
+        except Exception as exc:
+            print(f"Contribution calendar not available ({type(exc).__name__}); showing unavailable state instead of invented data.")
+            calendar=None
+        updated=datetime.now(timezone.utc).strftime("UPDATED %Y-%m-%d UTC")
         for theme,t in THEMES.items():
             (args.output/f"github-stats-{theme}.svg").write_text(render(data,t,updated),encoding="utf-8")
+            (args.output/f"github-calendar-{theme}.svg").write_text(render_calendar(calendar,t,updated),encoding="utf-8")
 if __name__=="__main__":
     main()
